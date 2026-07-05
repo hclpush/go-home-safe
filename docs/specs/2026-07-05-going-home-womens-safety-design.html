@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Going Home — Women's Street-Safety Design Spec · Finding Conan v2</title>
+<style>
+  :root {
+    --bg:#f5f4ef; --ink:#24272f; --muted:#666c78; --panel:#ffffff; --line:#ddd9cf;
+    --accent:#9a7b00; --accent-ink:#7a6100;
+    --calm:#3f9474; --elev:#b8862e; --high:#c05550; --nodata:#9aa0ab;
+    --code:#efede4;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#15171d; --ink:#e8eaef; --muted:#949aa8; --panel:#1d2029; --line:#2d313d;
+            --accent:#e8c93f; --accent-ink:#e8c93f; --code:#232630; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+         font:15px/1.55 "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif; }
+  .wrap { max-width:900px; margin:0 auto; padding:44px 22px 90px; }
+  h1,h2,h3 { font-family:Futura,"Avenir Next","Segoe UI",system-ui,sans-serif; text-wrap:balance; }
+  h1 { font-size:1.65rem; margin:.2em 0 .1em; }
+  h2 { font-size:1.15rem; margin:2.4em 0 .5em; padding-top:.6em; border-top:1px solid var(--line); }
+  h3 { font-size:.95rem; margin:1.4em 0 .4em; }
+  p, li { max-width:72ch; }
+  .eyebrow { font-size:.7rem; text-transform:uppercase; letter-spacing:.15em; color:var(--accent-ink); font-weight:600; }
+  .meta { color:var(--muted); font-size:.85rem; margin:.3em 0 0; }
+  .meta b { color:var(--ink); }
+  table { border-collapse:collapse; width:100%; font-size:.85rem; margin:.8em 0; }
+  th { text-align:left; font-size:.7rem; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); font-weight:600; }
+  th,td { padding:6px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  td:first-child { white-space:nowrap; }
+  .num { font-variant-numeric:tabular-nums; }
+  code { background:var(--code); border-radius:4px; padding:1px 5px; font:.84em "SF Mono",Menlo,Consolas,monospace; }
+  .tablewrap { overflow-x:auto; }
+  .callout { background:var(--panel); border:1px solid var(--line); border-left:3px solid var(--accent); border-radius:0 8px 8px 0; padding:12px 16px; margin:1em 0; font-size:.9rem; }
+  .callout.warn { border-left-color:var(--high); }
+  .decision { font-size:.78rem; color:var(--muted); }
+  .decision b { color:var(--accent-ink); }
+
+  /* pipeline diagram */
+  .flow { display:flex; flex-wrap:wrap; gap:10px; align-items:stretch; margin:1em 0; }
+  .stage { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:10px 12px; flex:1 1 150px; min-width:150px; font-size:.8rem; position:relative; }
+  .stage .wp { font-size:.66rem; font-weight:700; letter-spacing:.1em; color:var(--accent-ink); text-transform:uppercase; }
+  .stage .out { color:var(--muted); font-size:.74rem; margin-top:5px; display:block; }
+  .arrow { align-self:center; color:var(--muted); font-size:1.1rem; flex:0 0 auto; }
+  .lane { font-size:.7rem; text-transform:uppercase; letter-spacing:.12em; color:var(--muted); margin:1.4em 0 .4em; }
+
+  /* score diagram */
+  .scorebox { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:14px 16px; margin:1em 0; overflow-x:auto; }
+  .band { display:inline-block; border-radius:99px; padding:2px 11px; font-size:.76rem; font-weight:700; color:#fff; }
+  svg text { font-family:"Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<p class="eyebrow">Finding Conan v2 · Design spec · approved in-session 2026-07-05</p>
+<h1>🌙 Going Home — women's street-safety route check</h1>
+<p class="meta"><b>Status:</b> design approved, awaiting implementation plan ·
+<b>Author:</b> brainstorming session with Claude (Fable 5) ·
+<b>Mission served:</b> help women move safely in Berlin at night ·
+<b>UX mockup:</b> <a href="2026-07-05-going-home-mockup.html">2026-07-05-going-home-mockup.html</a> (also as <a href="https://claude.ai/code/artifact/74c870c3-8288-431c-8a63-3c4110371394">artifact</a>)</p>
+
+<h2>1 · Purpose &amp; scope</h2>
+<p>Add a flagship <b>Going Home</b> tab to the dashboard: enter a start, a destination and a time; get a real walking route colored by a women's-relevance risk score per segment, one actionable safer-time hint, and always-visible practical help (Heimwegtelefon 030&nbsp;12074182, 110, night-transport note). A shared <b>street-safety lens</b> reweights the existing Map and Neighborhoods views with the same scoring, so numbers agree across tabs.</p>
+<p>The product is a <b>public portfolio piece</b>: English UI, methodology visible, careful safety communication.</p>
+<p><b>In scope:</b> risk lens (category-weighted), darkness/time-aware scoring, real-route check with fallback, practical-help layer, the pipeline work these need.<br>
+<b>Out of scope:</b> saved places/routes, live data refresh, mobile packaging, any use of victim-gender fields (categories only), Kriminalitätsatlas in the risk score (see §10), Trends-tab changes.</p>
+
+<h2>2 · Evidence base (feasibility spike, 2026-07-05)</h2>
+<div class="tablewrap"><table>
+<tr><th>Question</th><th>Finding</th><th>Consequence</th></tr>
+<tr><td>Routing without API key?</td><td>FOSSGIS OSRM foot profile works: live 1,790&nbsp;m route, GeoJSON, no key</td><td>Real routes are safe to build on; fallback still required</td></tr>
+<tr><td>v2 geocoding usable?</td><td class="num"><b>No.</b> All 4,100 processed incidents sit on 30 district centroids; corridor test scored 0-0-0</td><td>WP0 street re-geocoding required before v2 data can feed the grid</td></tr>
+<tr><td>Street info in raw text?</td><td class="num">61% of 5,837 incidents (3,582) name a street/platz/U-Bhf</td><td>WP0 is feasible with regex + cached Nominatim (~1–2&nbsp;h one-time)</td></tr>
+<tr><td>v1 dataset (OpenAI-labeled)</td><td class="num">1,406 valid street-level incidents (2021-09→2023-05), 968 distinct points, 95% valid coords</td><td>v1 is the street-level backbone; demo works before WP0</td></tr>
+<tr><td>Sexual-offense coverage</td><td class="num">Near zero in <em>both</em> eras (v2 rules: 6+6; v1 OpenAI: 0+1) — police press withholds these</td><td>Lens framed as confrontational street crime + mandatory disclosure (§8)</td></tr>
+<tr><td>Does the model differentiate?</td><td class="num">Kotti→Wrangelstr. on v1 points: segment means 1.20 / 0.39 / 1.00 / 2.44</td><td>Yes — becomes the golden corridor test fixture (§9)</td></tr>
+<tr><td>Multi-label labels persisted?</td><td class="num">0 of 5,036 extracted files carry <code>crime_types</code>; ~880 women-relevant labels hidden under the legacy scalar</td><td>One extractor rerun rides along in WP1</td></tr>
+</table></div>
+
+<h2>3 · User experience</h2>
+<p>Five tabs stay five: <b>Going Home replaces My Destination</b> — leaving the From field empty degrades it to a single-point check. Full mockup with annotations: <a href="2026-07-05-going-home-mockup.html">mockup</a>. Non-negotiable UI rules:</p>
+<ul>
+  <li>Results are explainable: each flagged segment states what was reported, how often, when ("14 reported incidents past 12 mo at night — mostly pickpocketing, 2 robberies").</li>
+  <li>Exactly one safer-time hint per result ("calmest before 21:00"), computed from the same grid.</li>
+  <li>Language is "attention", never "dangerous"; scores appear only at cell/segment level (≥250&nbsp;m), never per address.</li>
+  <li>Honesty footer on every result: reports skew newsworthy; absence of data ≠ safety; sexual offenses underrepresented (§8).</li>
+  <li>Practical help visible without interaction: Heimwegtelefon, 110, night transport.</li>
+  <li>Time input "Now / pick a time" resolves against that date's civil twilight automatically (§5).</li>
+</ul>
+
+<h2>4 · Data strategy — two eras, one store</h2>
+<p>Unify both datasets into <code>data/processed/incidents_unified.parquet</code>; every incident carries provenance so the model and UI can treat eras honestly.</p>
+<div class="tablewrap"><table>
+<tr><th>Era</th><th>Source</th><th>Period</th><th>Labels</th><th>Geo precision</th></tr>
+<tr><td><code>v1</code></td><td><code>~/Developer/finding-conan/frontend/streamlit/final_table.csv</code> (copied into <code>data/raw_v1/</code>)</td><td>2021-09 → 2023-05</td><td>OpenAI multi-label one-hots</td><td><b>street</b> (968 points)</td></tr>
+<tr><td><code>v2</code></td><td><code>data/extracted/*.json</code> + rerun of rule extractor</td><td>2024-01 → 2026</td><td>rule-based <code>crime_types</code></td><td><b>district</b> until WP0 → then street for ~61%</td></tr>
+</table></div>
+<h3>Schema (per incident)</h3>
+<p><code>incident_id · era (v1|v2) · label_source (openai|rules) · geo_precision (street|district) · lat · lon · datetime · is_dark · clock_band · crime_types[] · lens_weight · source_url</code></p>
+<h3>Taxonomy mapping (v1 → v2 labels)</h3>
+<div class="tablewrap"><table>
+<tr><th>v1 column</th><th>v2 label</th><th>Note</th></tr>
+<tr><td>homicide, general_assault, sexual_assault, sexual_harassment, verbal_assault, property_damage, drug_offenses</td><td>same name</td><td>direct</td></tr>
+<tr><td>property_crime(s)</td><td><code>property_crime</code></td><td>column name varies between v1 files</td></tr>
+<tr><td>hate_crime-* (6 subtype columns)</td><td><code>hate_crime</code></td><td>subtype kept in a metadata column, not scored separately</td></tr>
+<tr><td>unclassified</td><td><code>other</code></td><td></td></tr>
+<tr><td>— (v1 has no robbery / weapon_offense / burglary / arson / traffic columns)</td><td>—</td><td><b>Known gap:</b> v1 robberies hide inside assault/property combos. Optional impl step: rerun the v2 rule classifier over v1 narrative text if archived; otherwise accept and note in methodology.</td></tr>
+</table></div>
+<div class="callout warn"><b>Only the cleaned v1 file is trusted.</b> <code>_archive/berlin_final_table.csv</code> has broken geocoding (rows landing outside Germany) — do not use. All coordinates are bounds-checked to Berlin (52.3–52.7&nbsp;N, 13.0–13.8&nbsp;E) at load; out-of-bounds rows are dropped and counted in the run log.</div>
+
+<h2>5 · Risk model — geocode-level only</h2>
+<p class="decision"><b>Locked decisions:</b> categories only (no victim-gender fields) · no Kriminalitätsatlas in the score (deferred, §10) · darkness axis added · v1 as street backbone.</p>
+
+<h3>5.1 Category weights (the lens)</h3>
+<div class="tablewrap"><table>
+<tr><th>Weight</th><th>Categories</th><th>Rationale</th></tr>
+<tr><td class="num">1.0</td><td>homicide, sexual_assault</td><td>maximum severity (sexual_assault kept despite sparsity — honest weight if one appears)</td></tr>
+<tr><td class="num">0.9</td><td>sexual_harassment</td><td></td></tr>
+<tr><td class="num">0.8</td><td>robbery</td><td>confrontational; 529 incidents in v2</td></tr>
+<tr><td class="num">0.7</td><td>general_assault</td><td>977 in v2, 639 in v1 — densest violent signal</td></tr>
+<tr><td class="num">0.6</td><td>weapon_offense, hate_crime</td><td></td></tr>
+<tr><td class="num">0.3</td><td>verbal_assault</td><td>threat without physical element</td></tr>
+<tr><td class="num">0.15</td><td>burglary, property_crime</td><td>background signal only</td></tr>
+<tr><td class="num">0</td><td>traffic_incident, property_damage, drug_offenses, arson_explosive, police_procedural, other</td><td>not street-confrontation relevant for this lens</td></tr>
+</table></div>
+<p>An incident's <code>lens_weight</code> = <b>max</b> over its labels (never the sum — avoids double-counting multi-label incidents). Weights are a named constant table in one module; changing them is a one-line diff reviewed against the golden corridor test.</p>
+
+<h3>5.2 Two time axes</h3>
+<ul>
+  <li><b>Darkness (primary, powers Going Home):</b> <code>is_dark</code> = local time before civil dawn or after civil dusk (sun &lt; −6°), computed per incident from its date via the standard NOAA solar formula (~30 lines, no dependency). Berlin sunset swings 15:51–21:33 across the year, so a 17:30 December walk is correctly scored as dark.</li>
+  <li><b>Clock bands (secondary, Map filters / hints):</b> Day 06–18 · Evening 18–22 · Night 22–06.</li>
+</ul>
+<p>Two parallel axes, not a 6-way cross-product — keeps the 754 women-relevant street incidents statistically usable per cut.</p>
+
+<h3>5.3 Scoring</h3>
+<div class="scorebox">
+<svg viewBox="0 0 840 150" width="100%" role="img" aria-label="Scoring flow: incidents through kernel to banded cells">
+  <g font-size="12" fill="currentColor">
+    <rect x="4"   y="30" width="180" height="66" rx="8" fill="none" stroke="currentColor" opacity=".45"/>
+    <text x="94"  y="55" text-anchor="middle" font-weight="600">street incidents</text>
+    <text x="94"  y="72" text-anchor="middle" opacity=".65" font-size="11">lens_weight × recency</text>
+    <text x="94"  y="86" text-anchor="middle" opacity=".65" font-size="11">(half-life 18 mo)</text>
+    <text x="204" y="68" text-anchor="middle">→</text>
+    <rect x="224" y="30" width="190" height="66" rx="8" fill="none" stroke="currentColor" opacity=".45"/>
+    <text x="319" y="55" text-anchor="middle" font-weight="600">kernel to 250 m cells</text>
+    <text x="319" y="72" text-anchor="middle" opacity=".65" font-size="11">exp(−d/120 m), radius 250 m</text>
+    <text x="319" y="86" text-anchor="middle" opacity=".65" font-size="11">per axis: dark/bright · 3 bands</text>
+    <text x="434" y="68" text-anchor="middle">→</text>
+    <rect x="454" y="30" width="170" height="66" rx="8" fill="none" stroke="currentColor" opacity=".45"/>
+    <text x="539" y="55" text-anchor="middle" font-weight="600">evidence gate</text>
+    <text x="539" y="72" text-anchor="middle" opacity=".65" font-size="11">kernel mass &lt; ε →</text>
+    <text x="539" y="86" text-anchor="middle" opacity=".65" font-size="11">"no data" (gray)</text>
+    <text x="644" y="68" text-anchor="middle">→</text>
+    <rect x="664" y="30" width="172" height="66" rx="8" fill="none" stroke="currentColor" opacity=".45"/>
+    <text x="750" y="55" text-anchor="middle" font-weight="600">percentile bands</text>
+    <text x="750" y="72" text-anchor="middle" opacity=".65" font-size="11">calm &lt;p60 · elevated p60–90</text>
+    <text x="750" y="86" text-anchor="middle" opacity=".65" font-size="11">high &gt;p90 (data cells only)</text>
+  </g>
+</svg>
+</div>
+<ul>
+  <li><b>Cell score</b>(cell, axis-value) = Σ over street-precision incidents within 250&nbsp;m: <code>lens_weight · exp(−d/120 m) · 0.5^(age/18 mo)</code>. District-precision incidents never touch cells (they would fabricate 30 hotspots at centroids); until WP0 upgrades them, they surface only in the Neighborhoods tab's per-district incident counts, never in the grid or route coloring.</li>
+  <li><b>Evidence gate:</b> cells whose total kernel mass &lt; ε (start ε = 0.3, tune against golden test) are <span class="band" style="background:var(--nodata)">no data</span> — an honest state distinct from calm. "No data ≠ safe" is stated in the legend.</li>
+  <li><b>Bands</b> computed citywide over data-bearing cells only, per axis value: <span class="band" style="background:var(--calm)">calm &lt;p60</span> <span class="band" style="background:var(--elev)">elevated p60–p90</span> <span class="band" style="background:var(--high)">high &gt;p90</span>.</li>
+  <li><b>Explanation payload per cell:</b> top-3 categories with counts, effective n, newest incident date, era mix — the UI never shows a number it can't explain.</li>
+  <li><b>Route aggregation:</b> route split into ~200&nbsp;m segments; segment score = mean of cells sampled along it; overall route rating = worst segment band. Safer-time hint = compare the route's mean across the other axis values.</li>
+</ul>
+<div class="callout">Known limitation, disclosed in the UI: until WP0 lands, street-level signal is v1 (2021–23) only, and recency weighting discounts it to roughly 25–40% strength. The demo is honest about being era-weighted; WP0 restores current-data coverage.</div>
+
+<h2>6 · Architecture</h2>
+<p class="lane">Pipeline (precompute — dashboard only ever reads)</p>
+<div class="flow">
+  <div class="stage"><span class="wp">WP1 · unify</span> <code>pipeline/unify_incidents.py</code><br>v1 CSV + v2 extracted (+ rerun extractor for <code>crime_types</code>) → taxonomy map, <code>is_dark</code>, provenance<span class="out">→ data/processed/incidents_unified.parquet</span></div>
+  <div class="arrow">→</div>
+  <div class="stage"><span class="wp">WP2 · score</span> <code>pipeline/build_risk_grid.py</code><br>kernel + evidence gate + percentile bands, both axes<span class="out">→ data/processed/risk_grid.parquet</span></div>
+  <div class="arrow">→</div>
+  <div class="stage"><span class="wp">WP3 · going home</span> <code>app/lib/</code> + tab<br>OSRM foot route → sample grid → segments + hint + help panel<span class="out">→ replaces My Destination tab</span></div>
+  <div class="arrow">→</div>
+  <div class="stage"><span class="wp">WP4 · lens</span> Map + Neighborhoods<br>same grid & weights, one shared toggle<span class="out">→ consistent numbers across tabs</span></div>
+</div>
+<p class="lane">Data upgrade (independent, runs after demo stands)</p>
+<div class="flow">
+  <div class="stage" style="max-width:420px"><span class="wp">WP0 · street geocoding</span> <code>pipeline/geocode_streets.py</code><br>German street/platz/U-Bhf regex over raw narratives (61% coverage) → cached Nominatim (1&nbsp;req/s, ~1–2&nbsp;h one-time) → upgrades v2 incidents to <code>geo_precision=street</code>; misses keep district + flag<span class="out">→ rerun WP1+WP2 to refresh the grid</span></div>
+</div>
+<h3>App structure</h3>
+<p><code>app/dashboard.py</code> (~300 lines) is split before it grows: tabs stay thin, logic moves to <code>app/lib/risk.py</code> (grid load, point/route scoring, hints), <code>app/lib/routing.py</code> (OSRM client, straight-line corridor fallback, Nominatim input geocoding), <code>app/lib/content.py</code> (help texts, disclosures, wording constants — the ethics rules live in code review-able strings).</p>
+<h3>Sequencing (3-day constraint)</h3>
+<ol>
+  <li><b>WP1 → WP2 → WP3:</b> working Going Home demo on v1 street data. Each WP is independently verifiable (parquet inspectable, golden test runs).</li>
+  <li><b>WP0:</b> mechanical, long-running, safe for any model to execute; then rerun WP1–WP2.</li>
+  <li><b>WP4:</b> cosmetic-risk only; last.</li>
+</ol>
+
+<h2>7 · Error handling</h2>
+<div class="tablewrap"><table>
+<tr><th>Failure</th><th>Behavior</th></tr>
+<tr><td>OSRM unreachable / non-Ok</td><td>Straight-line corridor sampling + visible notice "Route service unreachable — showing straight-line corridor instead." Never silent.</td></tr>
+<tr><td>User address not geocodable</td><td>Show Nominatim's best guesses or ask to rephrase; never guess silently.</td></tr>
+<tr><td><code>risk_grid.parquet</code> missing</td><td>Tab degrades to legacy destination check + warning banner; dashboard never crashes.</td></tr>
+<tr><td>Start/end outside Berlin bounds</td><td>Friendly refusal with the supported area stated.</td></tr>
+<tr><td>Nominatim rate-limit during WP0</td><td>1&nbsp;req/s throttle, disk cache keyed by query, resumable checkpoint file (same pattern as the scraper).</td></tr>
+</table></div>
+
+<h2>8 · Safety-communication guardrails (public piece)</h2>
+<ul>
+  <li><b>Sexual-offense disclosure</b> on every Going Home result and the lens legend: police press releases systematically underreport sexual offenses (spike: ≤6 cases per era across ~7,200 incidents). The lens measures <em>confrontational street crime</em>; it cannot measure sexual-violence risk. Link support resources (Heimwegtelefon, LARA Berlin).</li>
+  <li>"Attention", never "dangerous"; neighborhoods are never name-called — color speaks at cell/segment level only.</li>
+  <li>"No data ≠ safe" wherever gray cells render.</li>
+  <li>Methodology page (About tab) states: newsworthy-report bias, era weighting, label provenance (OpenAI-labeled v1, rule-labeled v2, agent-audited gold set).</li>
+</ul>
+
+<h2>9 · Testing</h2>
+<ul>
+  <li><b>Unit</b> (pytest, new <code>tests/</code>, add pytest to dev deps): darkness flag at solstices/equinox (2026-06-21 22:00 → bright-ish dusk edge, 2026-12-21 17:00 → dark); taxonomy mapping totals (v1 one-hots in = labels out); scoring function on synthetic incidents (known distances → known scores); evidence gate boundary.</li>
+  <li><b>Golden corridor test:</b> Kotti→Wrangelstraße with the OSRM geometry <em>cached as a fixture</em> (no network in tests); asserts the corridor stays differentiated (max quarter &gt; 2× min quarter, ≥2 distinct bands) after any weight/kernel change — spread, not a fixed ordering, since data refreshes legitimately move the hotspot along the route.</li>
+  <li><b>Classifier gate:</b> any touch to <code>extract_rulebased.py</code> still runs <code>pipeline/reclassify/eval_classifier.py</code>.</li>
+  <li><b>Manual verify per WP:</b> WP1/WP2 parquets sanity-queried (row counts, bounds, band distribution); WP3 driven end-to-end in the running app.</li>
+</ul>
+
+<h2>10 · Deferred (moved to BACKLOG.md)</h2>
+<ul>
+  <li><b>Atlas-prior shrinkage blend</b> (B-06): blend cell scores with the Kriminalitätsatlas per-capita district rate so thin-data cells inherit a baseline instead of "no data" — designed in-session, dropped 2026-07-05 by decision to keep the score purely geocode-level. Full design preserved in the backlog row for future consideration.</li>
+  <li>Victim-gender extraction audit (extends B-01/B-02 scope) — gender fields stay unused until audited.</li>
+  <li>Rerun v2 rule classifier over v1 narratives to recover robbery/weapon labels missing from the v1 taxonomy.</li>
+</ul>
+
+<p class="meta" style="margin-top:3em">Spec produced from an approved brainstorming session incl. live feasibility spike (§2). Next step: implementation plan via writing-plans, executable post-Fable.</p>
+</div>
+</body>
+</html>

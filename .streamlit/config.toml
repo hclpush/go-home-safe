@@ -1,0 +1,12 @@
+# Night skin matching the approved Going Home mockup
+# (docs/superpowers/specs/2026-07-05-going-home-mockup.html)
+[theme]
+base = "dark"
+primaryColor = "#f2d43d"
+backgroundColor = "#10131b"
+secondaryBackgroundColor = "#1a1e2a"
+textColor = "#e9ebf2"
+font = "sans serif"
+
+[browser]
+gatherUsageStats = false

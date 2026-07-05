@@ -1,0 +1,16 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.env
+
+# OS / IDE
+.DS_Store
+.vscode/
+.idea/
+
+# Claude scratch tooling — never shipped
+claude-sandbox/
+
+# NOTE: data/ is intentionally tracked — the app must work from a fresh clone.

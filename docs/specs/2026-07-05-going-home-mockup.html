@@ -1,0 +1,184 @@
+<title>Going Home — UX Mockup · Finding Conan v2</title>
+<style>
+  :root {
+    --bg: #f4f3ee;
+    --ink: #23262e;
+    --muted: #686d79;
+    --panel: #ffffff;
+    --line: #dcdad2;
+    --accent: #a07f00;
+    --note-bg: #ece9df;
+    /* fixed night palette for the app screens — deliberate single-theme:
+       this is a night-time flow, mocked in the app's night skin */
+    --scr-bg: #10131b;
+    --scr-card: #1a1e2a;
+    --scr-line: #2a2f3e;
+    --scr-ink: #e9ebf2;
+    --scr-muted: #8b90a0;
+    --scr-accent: #f2d43d;
+    --calm: #4fae87;
+    --elevated: #d9a23c;
+    --high: #d9655f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#14161c; --ink:#e9eaf0; --muted:#9298a6; --panel:#1c1f28; --line:#2c303c; --accent:#f2d43d; --note-bg:#22252f; }
+  }
+  :root[data-theme="dark"] { --bg:#14161c; --ink:#e9eaf0; --muted:#9298a6; --panel:#1c1f28; --line:#2c303c; --accent:#f2d43d; --note-bg:#22252f; }
+  :root[data-theme="light"] { --bg:#f4f3ee; --ink:#23262e; --muted:#686d79; --panel:#ffffff; --line:#dcdad2; --accent:#a07f00; --note-bg:#ece9df; }
+
+  body { background: var(--bg); color: var(--ink); font-family: "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif; line-height: 1.5; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 40px 20px 80px; }
+  h1, h2 { font-family: Futura, "Avenir Next", "Segoe UI", system-ui, sans-serif; letter-spacing: .01em; text-wrap: balance; }
+  h1 { font-size: 1.7rem; margin: 0 0 4px; }
+  h2 { font-size: 1.1rem; margin: 44px 0 10px; }
+  .eyebrow { font-size: .72rem; text-transform: uppercase; letter-spacing: .14em; color: var(--accent); font-weight: 600; }
+  .lede { color: var(--muted); max-width: 62ch; margin: 6px 0 0; }
+  .note { background: var(--note-bg); border-left: 3px solid var(--accent); padding: 10px 14px; font-size: .86rem; color: var(--ink); margin: 14px 0; border-radius: 0 6px 6px 0; }
+  .note b { color: var(--accent); }
+
+  /* ---------- app screen frame ---------- */
+  .screen { background: var(--scr-bg); border: 1px solid var(--scr-line); border-radius: 10px; overflow: hidden; margin: 16px 0 8px; color: var(--scr-ink); font-size: .82rem; }
+  .tabbar { display: flex; gap: 2px; padding: 10px 14px 0; border-bottom: 1px solid var(--scr-line); overflow-x: auto; }
+  .tab { padding: 7px 13px; border-radius: 7px 7px 0 0; color: var(--scr-muted); white-space: nowrap; }
+  .tab.active { background: var(--scr-card); color: var(--scr-accent); font-weight: 600; box-shadow: inset 0 -2px 0 var(--scr-accent); }
+  .body { display: grid; grid-template-columns: 240px 1fr; gap: 14px; padding: 14px; }
+  @media (max-width: 700px) { .body { grid-template-columns: 1fr; } }
+  .card { background: var(--scr-card); border: 1px solid var(--scr-line); border-radius: 8px; padding: 12px; }
+  .card h3 { font-size: .82rem; margin: 0 0 8px; font-weight: 600; }
+  .field { margin-bottom: 10px; }
+  .field label { display: block; font-size: .68rem; text-transform: uppercase; letter-spacing: .1em; color: var(--scr-muted); margin-bottom: 3px; }
+  .input { background: #12151f; border: 1px solid var(--scr-line); border-radius: 6px; padding: 7px 9px; color: var(--scr-ink); }
+  .btn { display: block; width: 100%; text-align: center; background: var(--scr-accent); color: #1a1a10; font-weight: 700; border-radius: 6px; padding: 9px; margin-top: 4px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chip { border: 1px solid var(--scr-line); border-radius: 99px; padding: 2px 9px; font-size: .72rem; color: var(--scr-muted); }
+  .chip.on { border-color: var(--scr-accent); color: var(--scr-accent); }
+  .pill { display: inline-block; border-radius: 99px; padding: 3px 11px; font-weight: 700; font-size: .76rem; }
+  .pill.elevated { background: rgba(217,162,60,.16); color: var(--elevated); }
+  .seg { display: flex; align-items: baseline; gap: 8px; padding: 7px 0; border-top: 1px solid var(--scr-line); }
+  .dot { width: 9px; height: 9px; border-radius: 50%; flex: none; position: relative; top: 0; }
+  .seg small { color: var(--scr-muted); }
+  .help { border-color: rgba(242,212,61,.45); }
+  .help .tel { font-family: "SF Mono", Menlo, monospace; font-size: .95rem; color: var(--scr-accent); font-weight: 700; }
+  .mapbox { position: relative; }
+  .mapbox svg { display: block; width: 100%; height: auto; }
+  .maplegend { display: flex; gap: 14px; font-size: .7rem; color: var(--scr-muted); padding-top: 8px; }
+  .maplegend span { display: inline-flex; align-items: center; gap: 5px; }
+  .fallback { font-size: .72rem; color: var(--scr-muted); border: 1px dashed var(--scr-line); border-radius: 6px; padding: 6px 9px; margin-top: 10px; }
+
+  /* annotations */
+  .ann { display: grid; grid-template-columns: 26px 1fr; gap: 8px 10px; margin: 18px 0 0; font-size: .88rem; }
+  .ann dt { font-family: "SF Mono", Menlo, monospace; color: var(--accent); font-weight: 700; font-size: .8rem; text-align: right; }
+  .ann dd { margin: 0 0 6px; color: var(--muted); }
+  .ann dd b { color: var(--ink); font-weight: 600; }
+  .marker { display: inline-flex; width: 17px; height: 17px; border-radius: 50%; background: var(--accent); color: var(--scr-bg); font-family: "SF Mono", Menlo, monospace; font-size: .68rem; font-weight: 700; align-items: center; justify-content: center; vertical-align: 1px; }
+  .m-abs { position: absolute; z-index: 2; }
+</style>
+
+<div class="wrap">
+  <p class="eyebrow">Finding Conan v2 · design section 1 of 4 · UX</p>
+  <h1>🌙 Going Home — flagship tab mockup</h1>
+  <p class="lede">A route-level safety check for the walk home. Real walking route (OSRM foot profile), colored by the precomputed women's-relevance risk grid for the chosen hour, with practical help alongside. Screens are shown in the app's night skin — this flow is used at night.</p>
+
+  <h2>Screen A — the Going Home tab</h2>
+  <div class="screen">
+    <div class="tabbar">
+      <div class="tab">🗺️ Map</div>
+      <div class="tab active">🌙 Going Home</div>
+      <div class="tab">🏘️ Neighborhoods</div>
+      <div class="tab">📈 Trends</div>
+      <div class="tab">ℹ️ About</div>
+    </div>
+    <div class="body">
+      <div>
+        <div class="card" style="position:relative">
+          <span class="marker m-abs" style="top:-8px; left:-8px">1</span>
+          <h3>Your route</h3>
+          <div class="field"><label>From</label><div class="input">U Kottbusser Tor</div></div>
+          <div class="field"><label>To — or leave From empty to check just one place</label><div class="input">Wrangelstraße 20</div></div>
+          <div class="field"><label>When</label>
+            <div class="chips"><span class="chip">Now</span><span class="chip on">23:00</span><span class="chip">Earlier…</span></div>
+          </div>
+          <div class="btn">Check my walk</div>
+        </div>
+        <div class="card help" style="margin-top:12px; position:relative">
+          <span class="marker m-abs" style="top:-8px; left:-8px">5</span>
+          <h3>If you feel unsafe</h3>
+          <p style="margin:0 0 6px">Heimwegtelefon — stays on the phone with you until you're home.<br><span class="tel">030 12074182</span></p>
+          <p style="margin:0; color:var(--scr-muted)">Emergency: <b style="color:var(--scr-ink)">110</b> · BVG night buses run all night on weekends</p>
+        </div>
+      </div>
+      <div>
+        <div class="card mapbox">
+          <span class="marker m-abs" style="top:6px; left:6px">2</span>
+          <svg viewBox="0 0 520 240" role="img" aria-label="Route map with risk-colored segments">
+            <rect width="520" height="240" fill="#12151f"/>
+            <g stroke="#1e2330" stroke-width="1">
+              <path d="M0 60 H520 M0 130 H520 M0 200 H520 M90 0 V240 M210 0 V240 M330 0 V240 M450 0 V240"/>
+            </g>
+            <path d="M60 190 L160 150" stroke="#4fae87" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <path d="M160 150 L280 120 L340 95" stroke="#d9a23c" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <path d="M340 95 L420 60" stroke="#d9655f" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <path d="M420 60 L470 45" stroke="#4fae87" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <circle cx="60" cy="190" r="7" fill="#e9ebf2"/>
+            <text x="60" y="215" fill="#8b90a0" font-size="11" text-anchor="middle">U Kottbusser Tor</text>
+            <circle cx="470" cy="45" r="7" fill="#f2d43d"/>
+            <text x="470" y="28" fill="#f2d43d" font-size="11" text-anchor="middle">Home</text>
+          </svg>
+          <div class="maplegend">
+            <span><span class="dot" style="background:var(--calm)"></span>calm</span>
+            <span><span class="dot" style="background:var(--elevated)"></span>elevated</span>
+            <span><span class="dot" style="background:var(--high)"></span>high attention</span>
+          </div>
+          <div class="fallback">⚠ Shown when routing is unavailable: “Route service unreachable — showing straight-line corridor instead.”</div>
+        </div>
+        <div class="card" style="margin-top:12px; position:relative">
+          <span class="marker m-abs" style="top:-8px; left:-8px">3</span>
+          <h3>This walk at 23:00 &nbsp;<span class="pill elevated">Elevated attention</span></h3>
+          <div class="seg"><span class="dot" style="background:var(--elevated)"></span><div>Skalitzer Str. section<br><small>14 reported incidents past 12 mo at night — mostly pickpocketing, 2 robberies</small></div></div>
+          <div class="seg"><span class="dot" style="background:var(--high)"></span><div>Görlitzer Park edge<br><small>Highest-weighted cell on this route after 22:00 — consider the Wiener Str. side</small></div></div>
+          <div class="seg"><span class="dot" style="background:var(--calm)"></span><div><b>Safer-time hint:</b> this route is calmest before 21:00<br><small>night risk ≈ 2.4× the afternoon level on this corridor</small></div></div>
+        </div>
+        <p style="font-size:.7rem; color:var(--scr-muted); margin:10px 2px 0; position:relative"><span class="marker" style="margin-right:6px">4</span>Based on reported police incidents (2024–2026) and the official Kriminalitätsatlas. Reports skew toward newsworthy cases — absence of dots is not a guarantee of safety.</p>
+      </div>
+    </div>
+  </div>
+
+  <dl class="ann">
+    <dt>1</dt><dd><b>One tab, two jobs.</b> Leaving “From” empty turns it into a single-point check — this replaces the current “My Destination” tab, so the tab count stays at five.</dd>
+    <dt>2</dt><dd><b>Real walking route</b> from the FOSSGIS OSRM foot server, colored per segment by the precomputed risk grid for the chosen time slot. Dashed note shows the graceful fallback when the server is down.</dd>
+    <dt>3</dt><dd><b>Explainable, not just a score.</b> Each flagged segment says what was reported, when, and how often — plus one actionable safer-time hint. Language is “attention”, never “dangerous neighborhood”.</dd>
+    <dt>4</dt><dd><b>Honesty footer</b> on every result — reporting bias is disclosed where decisions are made, not buried in About.</dd>
+    <dt>5</dt><dd><b>Practical help is always visible</b> — Heimwegtelefon, 110, night-transport note. No interaction needed to find it.</dd>
+  </dl>
+
+  <h2>Screen B — the lens on the existing Map tab</h2>
+  <div class="screen">
+    <div class="tabbar">
+      <div class="tab active">🗺️ Map</div>
+      <div class="tab">🌙 Going Home</div>
+      <div class="tab">🏘️ Neighborhoods</div>
+      <div class="tab">📈 Trends</div>
+      <div class="tab">ℹ️ About</div>
+    </div>
+    <div class="body" style="grid-template-columns: 240px 1fr;">
+      <div class="card">
+        <h3>View</h3>
+        <div class="field"><label>Lens</label>
+          <div class="chips"><span class="chip">All incidents</span><span class="chip on">🌙 Women's safety</span></div>
+        </div>
+        <div class="field"><label>Time of day</label>
+          <div class="chips"><span class="chip">Any</span><span class="chip">Day</span><span class="chip on">Night (21–06)</span></div>
+        </div>
+        <div class="field"><label>Weighted-up categories</label>
+          <div class="chips"><span class="chip on">sexual assault</span><span class="chip on">harassment</span><span class="chip on">robbery</span><span class="chip on">assault</span><span class="chip on">hate crime</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <p style="margin:0 0 6px; color:var(--scr-muted)">Same map, reweighted: heat now reflects women's-relevance scores per grid cell instead of raw incident counts — traffic accidents fade out, harassment clusters surface. Legend switches from “incidents” to “attention level” with the same three colors as the route view.</p>
+        <p style="margin:0; font-size:.72rem; color:var(--scr-muted)">The lens toggle is one shared control — the same weighting the Going Home tab uses, so numbers agree across tabs.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="note"><b>Deliberately out of scope for this cycle:</b> saved places/routes, live data refresh, mobile app packaging, and any use of victim-gender fields (categories only, per the locked decision).</div>
+</div>
