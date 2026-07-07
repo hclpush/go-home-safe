@@ -19,7 +19,7 @@ locally.
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt -r requirements-dev.txt
 .venv/bin/streamlit run app/dashboard.py     # data ships prebuilt — this just works
-.venv/bin/python -m pytest tests/ -q         # 14 tests, no network needed
+.venv/bin/python -m pytest tests/ -q         # 15 tests, no network needed
 ```
 
 ## How the score works
