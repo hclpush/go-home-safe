@@ -19,6 +19,7 @@ sys.path.insert(0, str(ROOT / "app"))
 
 from solar import is_dark, clock_band, solar_elevation_deg  # noqa: E402
 from lib import risk  # noqa: E402
+from lib.routing import parse_photon  # noqa: E402
 
 FIXTURE = ROOT / "tests" / "fixtures" / "route_kotti_wrangel.json"
 
@@ -131,6 +132,34 @@ def test_split_segments_contiguous():
     # consecutive segments share their boundary point so the drawn line connects
     for a, b in zip(segs, segs[1:]):
         assert a[-1] == b[0]
+
+
+# ---------- autocomplete parsing (offline — no Photon calls) ----------
+
+def test_parse_photon_filters_and_labels():
+    data = {"features": [
+        {"properties": {"name": "Wrangelstraße", "district": "Kreuzberg"},
+         "geometry": {"coordinates": [13.435, 52.500]}},
+        {"properties": {"street": "Wrangelstraße", "housenumber": "20",
+                        "district": "Kreuzberg"},
+         "geometry": {"coordinates": [13.436, 52.499]}},
+        # duplicate label: must be deduped
+        {"properties": {"name": "Wrangelstraße", "district": "Kreuzberg"},
+         "geometry": {"coordinates": [13.437, 52.501]}},
+        # Hamburg — outside Berlin bounds: must be dropped
+        {"properties": {"name": "Wrangelstraße", "city": "Hamburg"},
+         "geometry": {"coordinates": [9.96, 53.56]}},
+        # no usable name: must be dropped
+        {"properties": {"district": "Mitte"},
+         "geometry": {"coordinates": [13.40, 52.52]}},
+    ]}
+    out = parse_photon(data)
+    assert [label for label, _ in out] == [
+        "Wrangelstraße, Kreuzberg", "Wrangelstraße 20, Kreuzberg"]
+    # the value carries coordinates so a picked suggestion needs no geocoding
+    label, (lat, lon, vlabel) = out[1]
+    assert (lat, lon) == (52.499, 13.436) and vlabel == label
+    assert parse_photon({}) == []
 
 
 def test_single_point_route():

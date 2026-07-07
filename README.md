@@ -8,9 +8,10 @@ June). Practical help — Heimwegtelefon **030 12074182**, emergency **110** —
 one glance away.
 
 Extracted 2026-07-05 from the [finding-conan](https://github.com/hclpush/finding-conan)
-project as a clean, single-purpose app. No LLM API key, no paid services: OpenStreetMap
-Nominatim for geocoding, the FOSSGIS OSRM foot profile for routing, everything else
-precomputed locally.
+project as a clean, single-purpose app. No LLM API key, no paid services: Photon
+(komoot) for typo-tolerant address autocomplete, OpenStreetMap Nominatim for exact
+geocoding, the FOSSGIS OSRM foot profile for routing, everything else precomputed
+locally.
 
 ## Quickstart
 

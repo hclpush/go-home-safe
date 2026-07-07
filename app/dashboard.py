@@ -12,6 +12,7 @@ from datetime import datetime, time as dtime
 
 import plotly.graph_objects as go
 import streamlit as st
+from streamlit_searchbox import st_searchbox
 
 from lib import content, risk, routing
 
@@ -38,6 +39,20 @@ def route_cached(start, end):
     return routing.walking_route(start, end)
 
 
+@st.cache_data(ttl=86400, show_spinner=False)
+def suggest_cached(term):
+    return routing.photon_suggest(term)
+
+
+def resolve_place(value):
+    """Searchbox value -> geocode result. A picked suggestion already carries its
+    coordinates (Photon); free-typed text falls back to exact Nominatim lookup."""
+    if isinstance(value, tuple):
+        lat, lon, label = value
+        return lat, lon, label
+    return geocode_cached(value)
+
+
 grid = load_grid()
 if grid is None:
     st.error("Risk grid not built — run `.venv/bin/python pipeline/build_risk_grid.py` first.")
@@ -45,12 +60,55 @@ if grid is None:
 
 col_left, col_right = st.columns([2, 3], gap="large")
 
-with col_left:
+
+def run_check(from_val, to_val, when):
+    """Resolve inputs, score the walk, and stash result/notice in session state
+    (rendering happens in the result column on the following full rerun)."""
+    # Darkness resolves automatically from the chosen moment (spec §5.2)
+    axis_value = risk.axis_value_for(when)
+    dark_note = "after dark" if axis_value == "dark" else "in daylight"
+    st.session_state.pop("result", None)
+    st.session_state.notice = None
+    if not to_val:
+        st.session_state.notice = ("warning", "Enter a destination first.")
+        return
+    dest = resolve_place(to_val)
+    origin = resolve_place(from_val) if from_val else None
+    if dest is None or (from_val and origin is None):
+        st.session_state.notice = ("error", content.GEOCODE_MISS)
+    elif dest == "out_of_area" or origin == "out_of_area":
+        st.session_state.notice = ("error", content.OUT_OF_AREA)
+    else:
+        if origin:
+            coords, dist_m, fallback = route_cached((origin[0], origin[1]), (dest[0], dest[1]))
+            walk_desc = f"{dist_m / 1000:.1f} km walk · checked {dark_note}"
+        else:
+            coords, fallback = [(dest[1], dest[0])], False
+            walk_desc = f"single place · checked {dark_note}"
+        segments, overall = risk.score_route(grid, coords, "dark", axis_value)
+        hint = risk.safer_time_hint(grid, coords, axis_value) if len(coords) > 1 else None
+        # Persist so the result survives Streamlit widget reruns
+        st.session_state.result = dict(segments=segments, overall=overall, coords=coords,
+                                       fallback=fallback, walk_desc=walk_desc, hint=hint,
+                                       when=when.strftime("%H:%M"))
+
+
+@st.fragment
+def route_form():
+    """Isolated fragment: autocomplete keystrokes rerun only this form, never the
+    map — a full-app rerun per keystroke is what made suggestions feel slow."""
     with st.container(border=True):
         st.markdown("##### Your route")
-        from_text = st.text_input("From (optional)", placeholder="e.g., U Kottbusser Tor")
-        to_text = st.text_input("To — or leave From empty to check one place",
-                                placeholder="e.g., Wrangelstraße 20, Kreuzberg")
+        # Typo-tolerant autocomplete (Photon); free-typed text still submits as-is
+        from_val = st_searchbox(suggest_cached, key="gh_from", label="From (optional)",
+                                placeholder="e.g., U Kottbusser Tor",
+                                default_use_searchterm=True, debounce=150,
+                                rerun_scope="fragment")
+        to_val = st_searchbox(suggest_cached, key="gh_to",
+                              label="To — or leave From empty to check one place",
+                              placeholder="e.g., Wrangelstraße 20, Kreuzberg",
+                              default_use_searchterm=True, debounce=150,
+                              rerun_scope="fragment")
         when_mode = st.radio("When?", ["Now", "Pick a time"], horizontal=True)
         when = datetime.now()
         if when_mode == "Pick a time":
@@ -60,45 +118,22 @@ with col_left:
             when = datetime.combine(
                 c1.date_input("Date", value=datetime.now().date(), key="gh_date"),
                 c2.time_input("Time", value=dtime(22, 0), key="gh_time"))
-        check_clicked = st.button("Check my walk", type="primary", use_container_width=True)
+        if st.button("Check my walk", type="primary", use_container_width=True):
+            run_check(from_val, to_val, when)
+            st.rerun(scope="app")  # full rerun so the result column updates
 
+
+with col_left:
+    route_form()
     # Practical help is always visible — no interaction needed (spec §3)
     with st.container(border=True):
         st.markdown(content.HELP_PANEL_MD)
 
-# Darkness resolves automatically from the chosen moment (spec §5.2)
-axis_value = risk.axis_value_for(when)
-dark_note = "after dark" if axis_value == "dark" else "in daylight"
-
-if check_clicked:
-    if not to_text:
-        st.session_state.pop("result", None)
-        col_right.warning("Enter a destination first.")
-    else:
-        dest = geocode_cached(to_text)
-        origin = geocode_cached(from_text) if from_text else None
-        if dest is None or (from_text and origin is None):
-            st.session_state.pop("result", None)
-            col_right.error(content.GEOCODE_MISS)
-        elif dest == "out_of_area" or origin == "out_of_area":
-            st.session_state.pop("result", None)
-            col_right.error(content.OUT_OF_AREA)
-        else:
-            if origin:
-                coords, dist_m, fallback = route_cached((origin[0], origin[1]), (dest[0], dest[1]))
-                walk_desc = f"{dist_m / 1000:.1f} km walk · checked {dark_note}"
-            else:
-                coords, fallback = [(dest[1], dest[0])], False
-                walk_desc = f"single place · checked {dark_note}"
-            segments, overall = risk.score_route(grid, coords, "dark", axis_value)
-            hint = risk.safer_time_hint(grid, coords, axis_value) if len(coords) > 1 else None
-            # Persist so the result survives Streamlit widget reruns
-            st.session_state.result = dict(segments=segments, overall=overall, coords=coords,
-                                           fallback=fallback, walk_desc=walk_desc, hint=hint,
-                                           when=when.strftime("%H:%M"))
-
 res = st.session_state.get("result")
 with col_right:
+    notice = st.session_state.get("notice")
+    if notice:
+        (st.warning if notice[0] == "warning" else st.error)(notice[1])
     if res is None:
         st.info("Enter a destination (and optionally a start) on the left, pick a time, "
                 "and check your walk.")
